@@ -1,0 +1,10 @@
+# 基础依赖（等效 pip install -e ".[stats]"）
+numpy>=1.24
+scipy>=1.9
+sympy>=1.11
+pandas>=2.0
+matplotlib>=3.6
+scikit-learn>=1.2
+statsmodels>=0.14
+networkx>=3.0
+openpyxl>=3.1

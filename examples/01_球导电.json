@@ -1,0 +1,13 @@
+{
+  "name": "示例1：球形颗粒导电网络（导通概率 vs 体积分数）",
+  "dim": 3,
+  "box": 500.0,
+  "periodic": [1, 2],
+  "entities": [
+    {"type": "sph", "r": 30.0, "frac": 0.02}
+  ],
+  "grid": {"var": "phi", "values": [0.25, 0.28, 0.30, 0.32, 0.35, 0.40], "entity": 0},
+  "target": {"type": "cond", "faces": {"A": ["x-"], "B": ["x+"]}},
+  "connect": {"delta": 1.8},
+  "mc": {"n": 500, "seed": 20260816}
+}

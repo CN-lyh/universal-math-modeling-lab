@@ -1,0 +1,13 @@
+{
+  "name": "示例2：圆柱纤维渗流网络（导通概率 vs 体积分数）",
+  "dim": 3,
+  "box": 400.0,
+  "periodic": [1, 2],
+  "entities": [
+    {"type": "seg", "r": 15.0, "len": 300.0, "frac": 0.01}
+  ],
+  "grid": {"var": "phi", "values": [0.05, 0.06, 0.07, 0.08, 0.09, 0.10], "entity": 0},
+  "target": {"type": "cond", "faces": {"A": ["x-"], "B": ["x+"]}},
+  "connect": {"delta": 1.8},
+  "mc": {"n": 500, "seed": 20260816}
+}

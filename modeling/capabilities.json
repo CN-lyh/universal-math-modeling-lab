@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "models": [
+    {
+      "model_type": "equation.nonlinear",
+      "display_name": "非线性方程组",
+      "category": "equation",
+      "status": "implemented",
+      "intervals": [
+        "numerical_error_bound",
+        "sensitivity_range"
+      ],
+      "dependencies": [],
+      "description": "求解非线性方程组 F(x)=0：scipy root 混合方法 + 多初值找多解；输出解、残差范数（数值误差界）与初值扰动敏感性区间。"
+    },
+    {
+      "model_type": "equation.univariate",
+      "display_name": "一元方程求根",
+      "category": "equation",
+      "status": "implemented",
+      "intervals": [
+        "numerical_error_bound",
+        "sensitivity_range"
+      ],
+      "dependencies": [],
+      "description": "求一元方程 f(x)=0 的根：brentq 二分 + Newton 多初值 + sympy 符号解兜底；输出解、残差、数值误差界与参数扰动敏感性区间。"
+    },
+    {
+      "model_type": "geometry.monte_carlo",
+      "display_name": "几何随机模拟（蒙特卡洛）",
+      "category": "geometry",
+      "status": "implemented",
+      "intervals": [
+        "confidence_interval"
+      ],
+      "dependencies": [],
+      "description": "在盒子空间内随机放置球/圆柱实体，蒙特卡洛模拟估计导通概率、覆盖率或连通簇统计；二值目标用 Wilson 95% 置信区间，连续目标用正态近似 95% 置信区间。"
+    },
+    {
+      "model_type": "ode.ivp",
+      "display_name": "常微分方程初值问题",
+      "category": "ode",
+      "status": "implemented",
+      "intervals": [
+        "numerical_error_bound",
+        "sensitivity_range"
+      ],
+      "dependencies": [],
+      "description": "数值求解 ODE 初值问题 dx/dt = f(t,x)：solve_ivp(RK45) 自适应步长；输出终点解、数值容差与参数 ±10% 扰动敏感性区间。"
+    },
+    {
+      "model_type": "optimization.linear",
+      "display_name": "线性规划",
+      "category": "optimization",
+      "status": "implemented",
+      "intervals": [
+        "optimality_gap",
+        "sensitivity_range"
+      ],
+      "dependencies": [],
+      "description": "线性规划 min/max c·x，约束 A x ≤/≥/= b：scipy linprog(highs)；输出最优值/解、最优性 gap（对偶确认）与约束影子价格（敏感性区间）。"
+    },
+    {
+      "model_type": "optimization.milp",
+      "display_name": "整数规划（MILP）",
+      "category": "optimization",
+      "status": "implemented",
+      "intervals": [
+        "optimality_gap"
+      ],
+      "dependencies": [],
+      "description": "混合整数线性规划：scipy milp（HiGHS 分支定界）；输出最优值/解与求解器真实 mip_gap（最优性间隙）。"
+    },
+    {
+      "model_type": "optimization.nonlinear",
+      "display_name": "非线性优化",
+      "category": "optimization",
+      "status": "implemented",
+      "intervals": [
+        "optimality_gap",
+        "sensitivity_range"
+      ],
+      "dependencies": [],
+      "description": "非线性规划 min f(x)：scipy minimize(SLSQP) + sympy 自动微分；输出最优值/解、一阶最优性（KKT）gap 与系数扰动敏感性区间。"
+    },
+    {
+      "model_type": "regression.linear",
+      "display_name": "线性回归（多元）",
+      "category": "regression",
+      "status": "implemented",
+      "intervals": [
+        "confidence_interval",
+        "prediction_interval"
+      ],
+      "dependencies": [
+        "statsmodels"
+      ],
+      "description": "线性/多元回归 y = Xβ + ε：statsmodels OLS（理论标准误）；输出系数及其 95% 置信区间、预测区间、R²、F 检验与残差；可选 Bootstrap ≥ 500 复验系数区间。"
+    },
+    {
+      "model_type": "regression.logistic",
+      "display_name": "Logistic 回归",
+      "category": "regression",
+      "status": "implemented",
+      "intervals": [
+        "confidence_interval"
+      ],
+      "dependencies": [
+        "statsmodels"
+      ],
+      "description": "二分类 Logistic 回归：statsmodels Logit（最大似然）；输出系数与 95% 置信区间、比值比 OR、McFadden 伪 R²、分类准确率与混淆矩阵。"
+    },
+    {
+      "model_type": "simulation.bootstrap",
+      "display_name": "Bootstrap / 置换检验 / MC",
+      "category": "simulation",
+      "status": "implemented",
+      "intervals": [
+        "confidence_interval"
+      ],
+      "dependencies": [],
+      "description": "Bootstrap 重采样（有放回，n≥500 默认 1000）、两样本置换检验、蒙特卡洛统计量估计：分位数 95% 置信区间与标准误，支持种子复现。"
+    },
+    {
+      "model_type": "statistics.anova",
+      "display_name": "方差分析（ANOVA）",
+      "category": "statistics",
+      "status": "implemented",
+      "intervals": [
+        "confidence_interval"
+      ],
+      "dependencies": [
+        "statsmodels"
+      ],
+      "description": "单因素方差分析：scipy f_oneway（F 检验）+ η² 效应量 + Tukey HSD 事后两两比较（95% 置信区间）。"
+    },
+    {
+      "model_type": "statistics.inference",
+      "display_name": "假设检验（t / z / 卡方）",
+      "category": "statistics",
+      "status": "implemented",
+      "intervals": [
+        "confidence_interval"
+      ],
+      "dependencies": [],
+      "description": "t 检验（单样本/独立/配对）、z 检验、卡方独立性/拟合优度检验：scipy.stats 精确统计量；输出统计量、p 值、效应量与 95% 置信区间。"
+    }
+  ]
+}

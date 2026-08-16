@@ -1,0 +1,13 @@
+{
+  "name": "示例4：混合填充导电网络（纤维+颗粒，单次实验）",
+  "dim": 3,
+  "box": 400.0,
+  "periodic": [1, 2],
+  "entities": [
+    {"type": "seg", "r": 15.0, "len": 250.0, "count": 15},
+    {"type": "sph", "r": 20.0, "count": 15}
+  ],
+  "target": {"type": "cond", "faces": {"A": ["x-"], "B": ["x+"]}},
+  "connect": {"delta": 1.8},
+  "mc": {"n": 500, "seed": 20260816}
+}

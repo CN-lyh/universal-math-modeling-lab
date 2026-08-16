@@ -1,0 +1,90 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "math-model-runner"
+version = "0.1.0"
+description = "An extensible web-based mathematical modeling workbench with equation solving, optimization, statistical inference, simulation and reproducible reports."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "CN-lyh" }]
+keywords = [
+    "mathematical-modeling", "monte-carlo", "optimization", "statistics",
+    "simulation", "scientific-computing", "python", "web-app",
+    "reproducible-research",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.9",
+    "sympy>=1.11",
+    "pandas>=2.0",
+    "matplotlib>=3.6",
+]
+
+[project.optional-dependencies]
+# 统计/机器学习（回归与统计推断；statsmodels 为回归模型真实依赖）
+stats = [
+    "scikit-learn>=1.2",
+    "statsmodels>=0.14",
+]
+# 图网络（预留给图模型扩展；当前核心模型不依赖）
+network = ["networkx>=3.0"]
+# 第三方优化求解器（当前 LP/MILP 由 scipy 实现，pulp/ortools 为可选增强）
+optimization = ["pulp>=2.7", "ortools>=9.4"]
+# 电子表格导出（当前 web 导出 CSV，openpyxl 为可选增强）
+spreadsheet = ["openpyxl>=3.1"]
+# 开发/测试
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+]
+all = [
+    "scikit-learn>=1.2",
+    "statsmodels>=0.14",
+    "networkx>=3.0",
+    "pulp>=2.7",
+    "ortools>=9.4",
+    "openpyxl>=3.1",
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+math-model-lab = "web_app:main"
+
+[project.urls]
+Homepage = "https://github.com/CN-lyh/math-model-runner"
+Repository = "https://github.com/CN-lyh/math-model-runner"
+Documentation = "https://github.com/CN-lyh/math-model-runner/blob/main/README.md"
+
+[tool.setuptools]
+py-modules = ["generic_kernel", "verify_kernel", "report", "run_problem", "web_app"]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["modeling*"]
+
+[tool.setuptools.package-data]
+modeling = ["capabilities.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

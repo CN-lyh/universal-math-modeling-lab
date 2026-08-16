@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite it as follows."
+title: "math-model-runner: An Extensible Web-Based Mathematical Modeling Workbench"
+abstract: >-
+  A local, runnable mathematical modeling platform with unified ModelSpec/ResultSpec
+  protocols, 12 real solvers (scipy/statsmodels/numpy), strictly-defined interval
+  semantics (confidence interval, prediction interval, numerical error bound,
+  sensitivity range, optimality gap), a web workbench, and a zero-divergence
+  verification suite for the Monte Carlo geometry kernel.
+version: 0.1.0
+date-released: "2026-08-16"
+license: MIT
+keywords:
+  - mathematical-modeling
+  - monte-carlo
+  - optimization
+  - statistics
+  - simulation
+  - scientific-computing
+  - reproducible-research
+authors:
+  - family-names: "CN-lyh"
+    given-names: ""
+    orcid: ""

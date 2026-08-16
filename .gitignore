@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# 运行产物
+output/
+jobs/
+uploads/
+logs/
+_tmp_*.json
+_tmp_*.py
+_q*.json
+_r*.json
+*.log
+*.tmp
+
+# 本地工具与测试产物
+.playwright-mcp/
+
+# IDE 配置
+.vscode/
+.idea/
+*.swp
+
+# 环境变量（含 API 密钥）
+.env
+.env.local
+.env.*.local

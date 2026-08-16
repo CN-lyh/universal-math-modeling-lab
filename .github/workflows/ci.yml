@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy sympy pandas matplotlib scikit-learn \
+                      statsmodels networkx openpyxl pytest
+
+      - name: Syntax check
+        run: python -m compileall .
+
+      - name: Unit & API tests
+        run: python -m pytest tests/ -q
+
+      - name: Lightweight model examples (12 models, real solve)
+        run: |
+          python - <<'EOF'
+          import modeling
+          modeling.import_adapters()
+          from modeling.skeletons import skeleton
+          from modeling.schema import ModelSpec
+          from modeling.registry import REGISTRY
+          ok = 0
+          for ad in REGISTRY.all():
+              spec = ModelSpec.from_dict(skeleton(ad.model_type)['example'])
+              spec.validate()
+              res = ad.solve(spec)
+              assert res.status == 'solved', (ad.model_type, res.error)
+              ok += 1
+          print('12/12 models solved')
+          EOF
+
+      - name: Engine zero-divergence regression (reduced)
+        run: python verify/compare_generic.py 20 20260816
+
+      - name: Engine adversarial suite
+        run: python verify/adversarial_check.py

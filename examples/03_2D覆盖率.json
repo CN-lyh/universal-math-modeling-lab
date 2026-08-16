@@ -1,0 +1,12 @@
+{
+  "name": "示例3：2D 传感器圆盘覆盖（覆盖率 vs 传感器数量）",
+  "dim": 2,
+  "box": 400.0,
+  "periodic": [1],
+  "entities": [
+    {"type": "sph", "r": 30.0, "count": 10}
+  ],
+  "grid": {"var": "count", "values": [10, 20, 30, 40, 50], "entity": 0},
+  "target": {"type": "coverage", "K": 300, "delta_cov": 0.0},
+  "mc": {"n": 500, "seed": 20260816}
+}

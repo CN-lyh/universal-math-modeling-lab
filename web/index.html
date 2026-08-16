@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>建模实验台 · 通用数学建模平台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">⬡</span>
+    <h1>建模实验台</h1>
+    <span class="subtitle">通用数学建模 · 方程 / 回归 / 优化 / 统计 / 几何模拟</span>
+  </div>
+  <div class="health">
+    <span id="health-dot" class="dot" aria-hidden="true"></span>
+    <span id="health-text">连接中…</span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============ 左栏：输入 ============ -->
+  <section class="col input-col" aria-label="输入区">
+
+    <!-- 模型类型选择器（输入区顶部卡片） -->
+    <div class="card">
+      <h2><span class="step">M</span> 模型类型</h2>
+      <select id="model-select" aria-label="选择模型类型">
+        <option value="">— 加载模型列表… —</option>
+      </select>
+      <div id="model-info" class="model-info" hidden>
+        <div class="model-info-head">
+          <span id="model-display-name" class="model-name"></span>
+          <span id="model-status-badge" class="badge"></span>
+        </div>
+        <p id="model-description" class="hint"></p>
+        <p id="model-intervals" class="hint"></p>
+        <p id="model-dependencies" class="hint"></p>
+      </div>
+      <div class="btn-row">
+        <button id="btn-load-example" class="btn primary" type="button" disabled>
+          <span aria-hidden="true">✦</span> 载入示例
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">1</span> 描述问题</h2>
+      <p class="hint">用中文一句话描述，如：<button class="link-like" id="sample-question">在 500×500×500 的空间中随机放置半径 30 的球形颗粒，研究 x- 到 x+ 是否形成导电通路</button></p>
+      <textarea id="question" rows="3"
+        placeholder="例如：求方程 x² - 2 = 0 的根；对销售额数据做线性回归；用线性规划最大化利润…"></textarea>
+      <div class="btn-row">
+        <button id="btn-model" class="btn primary" type="button">
+          <span aria-hidden="true">✦</span> 自动建模
+        </button>
+        <label class="examples-label">
+          载入示例
+          <select id="example-select" aria-label="载入内置示例">
+            <option value="">— 选择示例 —</option>
+          </select>
+        </label>
+      </div>
+      <div id="model-status" class="status-line" hidden></div>
+      <div id="candidates-box" class="candidates" hidden>
+        <h3>未识别到明确模型类型——请手动选择</h3>
+        <div class="btn-row" id="candidates-list"></div>
+      </div>
+      <div id="assumptions" class="assumptions" hidden>
+        <h3>模型假设与默认值</h3>
+        <ul id="assumptions-list"></ul>
+        <div id="warnings-box" class="warnings" hidden>
+          <h3>解析提醒</h3>
+          <ul id="warnings-list"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span> 检查并运行</h2>
+      <div class="editor-toolbar">
+        <span class="toolbar-hint">问题定义 JSON（可直接编辑）</span>
+        <button id="btn-format" class="btn ghost" type="button" title="格式化 JSON">格式化</button>
+      </div>
+      <textarea id="spec-editor" rows="14" spellcheck="false"
+        aria-label="问题定义 JSON 编辑器"></textarea>
+      <div id="field-help" class="field-help" hidden>
+        <h3>字段说明</h3>
+        <div id="field-help-list"></div>
+      </div>
+      <div class="run-row">
+        <label class="mc-label" id="mc-label-box">MC 次数
+          <input id="mc-n" type="number" min="500" step="100" value="500"
+                 title="每档蒙特卡洛次数，下限 500">
+        </label>
+        <button id="btn-run" class="btn accent" type="button" disabled>
+          <span aria-hidden="true">▶</span> 运行模拟
+        </button>
+      </div>
+      <p id="mc-note" class="hint" hidden></p>
+      <div id="run-status" class="status-line" hidden></div>
+      <div id="confirm-hint" class="status-line" hidden></div>
+    </div>
+
+    <div class="card" id="help-card">
+      <h2>支持的题型（能力矩阵）</h2>
+      <div id="capability-grid" class="capability-grid"><p class="hint">加载中…</p></div>
+      <p class="hint">点击任意模型可选中。自动建模不是数学证明，运行前请确认模型假设与参数。</p>
+    </div>
+  </section>
+
+  <!-- ============ 右栏：结果 ============ -->
+  <section class="col result-col" aria-label="结果区">
+    <div id="result-empty" class="placeholder">
+      <div class="placeholder-icon" aria-hidden="true">◈</div>
+      <p>运行模型后，答案摘要、结果类型标签、图表与可核验信息将显示在这里。</p>
+    </div>
+
+    <div id="result-box" hidden>
+      <div class="card answer-card">
+        <h2 id="answer-title">答案区间</h2>
+        <div class="answer-grid" id="answer-grid"></div>
+      </div>
+
+      <div class="card labels-card" id="labels-card" hidden>
+        <h2>结果类型</h2>
+        <div class="type-labels" id="result-type-labels"></div>
+      </div>
+
+      <div class="card chart-card">
+        <h2 id="chart-title">结果曲线</h2>
+        <div id="chart-box"></div>
+      </div>
+
+      <div class="card table-card">
+        <h2 id="table-title">逐档明细</h2>
+        <div class="table-wrap" id="points-table"></div>
+        <div id="diagnostics-block" hidden>
+          <div class="table-wrap" id="diagnostics-table"></div>
+          <details id="report-text-details">
+            <summary>模型报告文本</summary>
+            <pre id="report-text" class="code-block"></pre>
+          </details>
+        </div>
+      </div>
+
+      <div class="card verify-card">
+        <h2>可核验区</h2>
+        <div class="verify-meta" id="verify-meta"></div>
+        <details id="final-json-details">
+          <summary>最终问题定义 JSON</summary>
+          <pre id="final-json" class="code-block"></pre>
+        </details>
+        <details id="assumptions-details">
+          <summary>模型假设</summary>
+          <ul id="final-assumptions" class="plain-list"></ul>
+        </details>
+        <div class="btn-row">
+          <button id="btn-copy-json" class="btn ghost" type="button"
+                  title="复制最终 JSON 到剪贴板">⧉ 复制 JSON</button>
+          <button id="btn-download-problem" class="btn ghost" type="button"
+                  title="下载 problem.json 后用 CLI 复现">⬇ 下载 problem.json</button>
+          <button id="btn-download-json" class="btn ghost" type="button"
+                  title="下载任务产物 result.json">⬇ 下载 JSON</button>
+          <button id="btn-download-csv" class="btn ghost" type="button"
+                  title="下载任务产物 result_summary.csv">⬇ 下载 CSV</button>
+          <button id="btn-download-report" class="btn ghost" type="button"
+                  title="下载文本报告">⬇ 下载报告</button>
+          <button id="btn-download-png" class="btn ghost" type="button" hidden
+                  title="下载直方图 PNG">⬇ 下载 PNG</button>
+          <button id="btn-copy-cmd" class="btn ghost" type="button"
+                  title="复制复现命令：python run_problem.py problem.json -o output/">⧉ 复现命令</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>建模实验台 · 本地运行 · 引擎 math-model-runner · <span id="engine-path"></span></span>
+</footer>
+<script src="/web/app.js"></script>
+</body>
+</html>

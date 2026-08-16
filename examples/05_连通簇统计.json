@@ -1,0 +1,12 @@
+{
+  "name": "示例5：连通簇统计（最大簇占比 + 孤立实体占比）",
+  "dim": 3,
+  "box": 400.0,
+  "periodic": [1, 2],
+  "entities": [
+    {"type": "sph", "r": 25.0, "count": 40}
+  ],
+  "target": {"type": "cluster"},
+  "connect": {"delta": 1.8},
+  "mc": {"n": 500, "seed": 20260816}
+}
