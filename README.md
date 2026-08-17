@@ -1,7 +1,7 @@
 ---
 title: Universal Math Modeling Lab
 emoji: 🧮
-colorFrom: teal
+colorFrom: green
 colorTo: blue
 sdk: docker
 pinned: false
