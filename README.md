@@ -117,6 +117,14 @@ chmod +x start.sh && ./start.sh
 （HuggingFace Spaces / Render / Railway 等），别人打开网址即可使用，
 无需安装 Python。
 
+#### 免费部署到 Render
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/CN-lyh/universal-math-modeling-lab)
+
+点击按钮后登录 Render，确认使用免费 Web Service。仓库中的 `render.yaml` 和 `Dockerfile` 会自动配置构建与 `/api/health` 健康检查。部署完成后，Render 会提供一个形如 `https://项目名.onrender.com` 的公网地址。
+
+免费实例长时间无访问后会休眠，首次访问可能需要等待几十秒唤醒。需要访问口令时，在 Render 的 Environment 中设置 `MMR_PASSWORD`；不设置时为公开访问。口令不要写入代码或提交到 Git。
+
 ```bash
 # 构建并运行（本机装有 Docker 时）
 docker build -t math-workbench .

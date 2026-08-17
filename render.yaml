@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: universal-math-modeling-lab
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
