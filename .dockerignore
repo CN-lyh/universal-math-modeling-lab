@@ -1,0 +1,11 @@
+# 构建上下文排除：本机产物与版本控制文件不进镜像
+.git/
+jobs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.zip
+start.bat
+start.sh

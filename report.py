@@ -11,8 +11,9 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Windows 中文字体（Microsoft YaHei / SimHei）
-for _f in ('Microsoft YaHei', 'SimHei'):
+# 中文字体候选：Windows（Microsoft YaHei / SimHei）→ Linux Docker 镜像
+# （Noto Sans CJK SC，由 Dockerfile 安装 fonts-noto-cjk）
+for _f in ('Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC'):
     try:
         plt.rcParams['font.sans-serif'] = [_f]
         plt.rcParams['axes.unicode_minus'] = False

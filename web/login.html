@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 建模实验台</title>
+<link rel="icon" href="data:,">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 32px 36px;
+    width: 340px;
+    text-align: center;
+  }
+  .brand-mark { font-size: 28px; display: block; margin-bottom: 8px; }
+  h1 { font-size: 18px; margin-bottom: 6px; color: #f1f5f9; }
+  p.sub { font-size: 12px; color: #94a3b8; margin-bottom: 24px; }
+  input[type="password"] {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #e2e8f0;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  input[type="password"]:focus { border-color: #38bdf8; }
+  button {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    background: #0ea5e9;
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: #0284c7; }
+  button:disabled { opacity: .5; cursor: default; }
+  .err { color: #f87171; font-size: 13px; margin-top: 12px; min-height: 18px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="brand-mark">⬡</span>
+  <h1>建模实验台</h1>
+  <p class="sub">此服务已启用访问口令，请输入口令后使用</p>
+  <form id="login-form">
+    <input type="password" id="password" placeholder="访问口令"
+           autocomplete="current-password" autofocus required>
+    <button type="submit" id="btn">进入</button>
+  </form>
+  <div class="err" id="err"></div>
+</div>
+<script>
+const form = document.getElementById('login-form');
+const input = document.getElementById('password');
+const btn = document.getElementById('btn');
+const err = document.getElementById('err');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  err.textContent = '';
+  btn.disabled = true;
+  btn.textContent = '验证中…';
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: input.value }),
+    });
+    if (res.ok) {
+      location.href = '/';
+    } else {
+      err.textContent = '口令错误，请重试';
+      input.select();
+    }
+  } catch (ex) {
+    err.textContent = '网络错误：' + ex.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '进入';
+  }
+});
+</script>
+</body>
+</html>

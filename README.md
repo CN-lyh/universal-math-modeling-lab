@@ -81,12 +81,52 @@
 
 ```bash
 # 方式一：克隆后以可编辑模式安装（推荐，网页静态资源从仓库根读取）
-git clone https://github.com/CN-lyh/math-model-runner.git
-cd math-model-runner
+git clone https://github.com/CN-lyh/universal-math-modeling-lab.git
+cd universal-math-modeling-lab
 pip install -e ".[stats]"        # 基础 + 统计（回归/ANOVA 需要 statsmodels）
 # 或全量：pip install -e ".[all]"
 # 开发：pip install -e ".[dev]"
 ```
+
+### 一键启动（无需命令行）
+
+克隆仓库后，**双击** `start.bat`（Windows）或运行 `./start.sh`（Linux/macOS）：
+
+- 自动检查 Python 与依赖，首次运行自动安装（含统计组）
+- 自动启动服务并打开浏览器 http://127.0.0.1:8000/
+- 关闭窗口即停止服务
+
+```bash
+# Linux/macOS 首次需要执行权限
+chmod +x start.sh && ./start.sh
+```
+
+### 在线部署（别人打开网址即用，免安装）
+
+仓库内置 `Dockerfile`，可一键部署到任意 Docker 平台
+（HuggingFace Spaces / Render / Railway 等），别人打开网址即可使用，
+无需安装 Python。
+
+```bash
+# 构建并运行（本机装有 Docker 时）
+docker build -t math-workbench .
+docker run -p 8000:7860 -e MMR_PASSWORD='你的口令' math-workbench
+# 浏览器打开 http://127.0.0.1:8000/（先输口令）
+```
+
+**部署要求（务必遵守）：**
+
+1. **必须设置 `MMR_PASSWORD` 环境变量**——服务默认无认证，暴露到公网后
+   任何人都能调用求解服务（消耗配额、滥用算力）。设置后访问任意页面
+   会先跳转 `/login` 输入口令；不设置则口令门关闭（仅适合本机/信任局域网）。
+2. 平台通过 `$PORT` 注入端口（HuggingFace Spaces 默认 7860），无需手动配置。
+3. 镜像已内置中文字体（Noto Sans CJK）与运行产物可写目录处理
+   （HF Spaces 的 `/data`、`/cache` 布局），开箱即用。
+
+HuggingFace Spaces 部署（免费、24/7 不休眠）：注册账号 → New Space →
+选 **Docker** 类型 → 关联本 GitHub 仓库（或上传代码）→ 在 Settings →
+Variables and secrets 添加 `MMR_PASSWORD` → 部署完成后得到
+`https://<用户名>-<space名>.space.huggingface.co` 公开网址。
 
 ```bash
 # 方式二：仅安装运行时依赖（不从 PyPI 发布，等价于方式一）
@@ -230,6 +270,9 @@ docs/                   规范文档（model-spec / result-semantics / capabilit
 ## 安全说明
 
 - 服务默认绑定 `127.0.0.1`，无认证；不要直接暴露到公网。
+- **公网部署必须设置 `MMR_PASSWORD` 环境变量**启用访问口令门
+  （`/login` 登录后使用，HMAC 签名 cookie，有效期 7 天）；
+  无口令的公网服务任何人都可调用求解接口。
 - 表达式用 **sympy 解析（非 eval）**，用户输入不能执行任意 Python。
 - 请求体上限 2MB；下载接口有文件名白名单 + `os.path.basename` 防路径穿越。
 - 对外错误消息经清洗，不包含本机绝对路径；完整 traceback 仅保存在服务端

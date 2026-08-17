@@ -98,6 +98,11 @@ const state = {
 /* ---------------- 基础请求 ---------------- */
 async function api(path, opts) {
   const res = await fetch(path, opts);
+  // 服务启用口令但登录失效/未登录：跳转登录页（登录成功后回首页）
+  if (res.status === 401 && !location.pathname.startsWith('/login')) {
+    location.href = '/login';
+    return { status: res.status, body: null };
+  }
   let body;
   try { body = await res.json(); } catch { body = null; }
   return { status: res.status, body };

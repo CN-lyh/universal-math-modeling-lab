@@ -18,6 +18,8 @@ LLM 适配预留（默认 local，无任何外部 API 调用）：
 """
 import argparse
 import csv
+import hashlib
+import hmac
 import io
 import json
 import os
@@ -54,6 +56,40 @@ JOBS_MAX_AGE_DAYS = 7              # jobs/ 目录产物自动清理天数
 MODEL_PROVIDER = os.environ.get('MODEL_PROVIDER', 'local')
 MODEL_API_KEY = os.environ.get('MODEL_API_KEY', '')
 MODEL_ENDPOINT = os.environ.get('MODEL_ENDPOINT', '')
+
+# ---- 访问口令（可选；公网部署必须设置，否则任何人均可调用求解服务）----
+PASSWORD = os.environ.get('MMR_PASSWORD', '')
+COOKIE_NAME = 'mmr_session'
+COOKIE_MAX_AGE = 7 * 86400          # 登录态有效期 7 天
+if PASSWORD:
+    _COOKIE_SECRET = hashlib.sha256(
+        ('mmr-cookie:' + PASSWORD).encode('utf-8')).hexdigest().encode('ascii')
+else:
+    _COOKIE_SECRET = b''
+
+
+def _make_token():
+    """HMAC 签名登录令牌（无状态，零第三方依赖）。"""
+    payload = 'mmr:%d' % (int(time.time()) + COOKIE_MAX_AGE)
+    sig = hmac.new(_COOKIE_SECRET, payload.encode('utf-8'),
+                   hashlib.sha256).hexdigest()
+    return '%s:%s' % (payload, sig)
+
+
+def _check_token(token):
+    """校验登录令牌：签名一致且未过期。"""
+    if not token:
+        return False
+    try:
+        payload, sig = token.rsplit(':', 1)
+        exp = int(payload.split(':')[-1])
+    except (ValueError, AttributeError):
+        return False
+    if exp < time.time():
+        return False
+    expect = hmac.new(_COOKIE_SECRET, payload.encode('utf-8'),
+                      hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expect, sig)
 
 JOBS = {}                      # job_id -> job dict
 JOBS_LOCK = threading.Lock()
@@ -678,11 +714,60 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('JSON 解析失败：第 %d 行第 %d 列 —— %s'
                              % (e.lineno, e.colno, e.msg))
 
+    # ---- 访问口令 ----
+    def _auth_ok(self):
+        cookie = self.headers.get('Cookie', '') or ''
+        for part in cookie.split(';'):
+            part = part.strip()
+            if part.startswith(COOKIE_NAME + '='):
+                return _check_token(part[len(COOKIE_NAME) + 1:])
+        return False
+
+    def _require_auth(self, is_api):
+        """未启用口令 → 放行。未认证：API 返回 401，页面 302 到 /login。"""
+        if not PASSWORD or self._auth_ok():
+            return True
+        if is_api:
+            self._json_err(401, '需要口令登录：请先访问 /login')
+        else:
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header('Location', '/login')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+        return False
+
+    def _api_login(self):
+        """POST /api/login：校验口令，成功设置登录 cookie。"""
+        if not PASSWORD:
+            self._json_err(400, '服务未启用口令（未设置 MMR_PASSWORD 环境变量）')
+            return
+        body = self._read_json()
+        pw = body.get('password') if isinstance(body, dict) else None
+        if not isinstance(pw, str) or not hmac.compare_digest(
+                pw.encode('utf-8'), PASSWORD.encode('utf-8')):
+            self._json_err(401, '口令错误')
+            return
+        data = json.dumps({'ok': True}, ensure_ascii=False).encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Set-Cookie', '%s=%s; HttpOnly; Path=/; Max-Age=%d; '
+                         'SameSite=Lax'
+                         % (COOKIE_NAME, _make_token(), COOKIE_MAX_AGE))
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
+
     # ---- 路由 ----
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip('/') or '/'
         try:
+            if path == '/login':
+                self._static('login.html')
+                return
+            if not self._require_auth(is_api=path.startswith('/api/')):
+                return
             if path == '/api/health':
                 self._api_health()
             elif path == '/api/examples':
@@ -707,6 +792,11 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip('/')
         try:
+            if path == '/api/login':
+                self._api_login()
+                return
+            if not self._require_auth(is_api=True):
+                return
             if path == '/api/model':
                 self._api_model()
             elif path == '/api/run':
@@ -951,6 +1041,8 @@ def main():
                                 (MODEL_PROVIDER != 'local') else
                                 '（本地规则解析，无外部 API）'))
     print('  MC 下限  : %d（小于此值会被拒绝）' % MIN_N_MC)
+    print('  访问口令 : %s' % ('已启用（MMR_PASSWORD）' if PASSWORD else
+                              '未启用（默认仅本机/局域网信任环境）'))
     print('  停止     : Ctrl+C')
     print('=' * 60)
     try:
