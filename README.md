@@ -1,3 +1,13 @@
+---
+title: Universal Math Modeling Lab
+emoji: 🧮
+colorFrom: teal
+colorTo: blue
+sdk: docker
+pinned: false
+short_description: An extensible reproducible mathematical modeling workbench.
+---
+
 # 通用数学建模平台（math-model-runner）
 
 一个本地可运行的通用数学建模工作台：输入一个结构化的模型定义（ModelSpec），自动路由到
